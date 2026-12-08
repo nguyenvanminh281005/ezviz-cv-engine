@@ -1,0 +1,13 @@
+# MediaMTX configuration for local multi-stream RTSP stress testing (Benchmark B4).
+# Uses port 18554 to avoid conflicts with any existing services on the host.
+
+logLevel: warn
+rtspAddress: :18554
+rtspTransports: [tcp]
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+
+paths:
+  all_others:

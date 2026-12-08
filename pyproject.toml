@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ezviz-cv-engine"
+version = "0.1.0"
+description = "High-throughput real-time CV systems, NVDEC, TensorRT, and Active PTZ engine for EZVIZ CS-TY1 3MP."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "av>=13.0.0",
+    "httpx>=0.27.2",
+    "matplotlib>=3.9.0",
+    "numpy>=1.26.0",
+    "nvidia-ml-py>=12.560.0",
+    "onvif-zeep>=0.2.12",
+    "opencv-python-headless>=4.10.0",
+    "psutil>=6.0.0",
+    "python-dotenv>=1.0.1",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,43 @@
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+configs/camera.yaml
+
+# Data, clips, and captured samples
+data/
+*.mp4
+*.mkv
+*.ts
+*.avi
+*.jpg
+*.jpeg
+*.png
+!benchmarks/results/*.png
+
+# Models & TensorRT engines
+models/
+weights/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.plan
+*.trt
+*.cache
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Logs & OS
+logs/
+*.log
+.DS_Store

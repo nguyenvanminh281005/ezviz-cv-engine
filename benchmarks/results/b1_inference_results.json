@@ -1,0 +1,690 @@
+{
+  "timestamp": "2026-12-08T12:33:43.618368",
+  "system": {
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "torch": "2.11.0+cu128 (cu12.8)",
+    "tensorrt": "11.5.0.63",
+    "ort": "1.23.2",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39"
+  },
+  "batch_sizes": [
+    1,
+    4,
+    8,
+    16
+  ],
+  "backends": {
+    "pytorch_fp32": {
+      "backend": "pytorch_fp32",
+      "model_file": "yolo11s.pt",
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "iters": 200,
+          "throughput_fps": 365.83,
+          "latency_ms": {
+            "count": 200,
+            "mean": 2.733,
+            "p50": 2.7,
+            "p95": 2.997,
+            "p99": 3.251,
+            "max": 3.828
+          },
+          "per_image_ms": 2.7,
+          "hardware": {
+            "samples": 9,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 107.69,
+            "proc_cpu_max_pct": 124.0,
+            "sys_cpu_mean_pct": 4.87,
+            "rss_max_mb": 2312.61,
+            "gpu_util_mean_pct": 77.0,
+            "gpu_util_max_pct": 97.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1157.62,
+            "vram_used_max_mb": 1157.62,
+            "power_mean_w": 51.15,
+            "temp_max_c": 59.0
+          }
+        },
+        "4": {
+          "batch_size": 4,
+          "iters": 200,
+          "throughput_fps": 370.39,
+          "latency_ms": {
+            "count": 200,
+            "mean": 10.799,
+            "p50": 10.735,
+            "p95": 10.883,
+            "p99": 12.296,
+            "max": 12.46
+          },
+          "per_image_ms": 2.684,
+          "hardware": {
+            "samples": 39,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 105.82,
+            "proc_cpu_max_pct": 130.3,
+            "sys_cpu_mean_pct": 4.98,
+            "rss_max_mb": 2334.86,
+            "gpu_util_mean_pct": 100.0,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1257.62,
+            "vram_used_max_mb": 1257.62,
+            "power_mean_w": 136.62,
+            "temp_max_c": 65.0
+          }
+        },
+        "8": {
+          "batch_size": 8,
+          "iters": 100,
+          "throughput_fps": 344.96,
+          "latency_ms": {
+            "count": 100,
+            "mean": 23.19,
+            "p50": 23.077,
+            "p95": 24.652,
+            "p99": 24.833,
+            "max": 25.893
+          },
+          "per_image_ms": 2.885,
+          "hardware": {
+            "samples": 43,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 106.14,
+            "proc_cpu_max_pct": 131.6,
+            "sys_cpu_mean_pct": 5.2,
+            "rss_max_mb": 2375.61,
+            "gpu_util_mean_pct": 100.0,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1457.62,
+            "vram_used_max_mb": 1457.62,
+            "power_mean_w": 136.99,
+            "temp_max_c": 65.0
+          }
+        },
+        "16": {
+          "batch_size": 16,
+          "iters": 100,
+          "throughput_fps": 311.8,
+          "latency_ms": {
+            "count": 100,
+            "mean": 51.315,
+            "p50": 51.038,
+            "p95": 52.795,
+            "p99": 52.981,
+            "max": 53.854
+          },
+          "per_image_ms": 3.19,
+          "hardware": {
+            "samples": 96,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 105.92,
+            "proc_cpu_max_pct": 132.5,
+            "sys_cpu_mean_pct": 5.15,
+            "rss_max_mb": 2413.12,
+            "gpu_util_mean_pct": 100.0,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1857.62,
+            "vram_used_max_mb": 1857.62,
+            "power_mean_w": 136.23,
+            "temp_max_c": 66.0
+          }
+        }
+      }
+    },
+    "pytorch_fp16": {
+      "backend": "pytorch_fp16",
+      "model_file": "yolo11s.pt",
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "iters": 200,
+          "throughput_fps": 535.36,
+          "latency_ms": {
+            "count": 200,
+            "mean": 1.868,
+            "p50": 1.822,
+            "p95": 2.195,
+            "p99": 2.322,
+            "max": 2.545
+          },
+          "per_image_ms": 1.822,
+          "hardware": {
+            "samples": 6,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 105.62,
+            "proc_cpu_max_pct": 109.6,
+            "sys_cpu_mean_pct": 4.95,
+            "rss_max_mb": 2922.84,
+            "gpu_util_mean_pct": 65.33,
+            "gpu_util_max_pct": 98.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1155.62,
+            "vram_used_max_mb": 1155.62,
+            "power_mean_w": 48.11,
+            "temp_max_c": 65.0
+          }
+        },
+        "4": {
+          "batch_size": 4,
+          "iters": 200,
+          "throughput_fps": 651.86,
+          "latency_ms": {
+            "count": 200,
+            "mean": 6.136,
+            "p50": 6.097,
+            "p95": 6.143,
+            "p99": 7.434,
+            "max": 7.612
+          },
+          "per_image_ms": 1.524,
+          "hardware": {
+            "samples": 22,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 105.94,
+            "proc_cpu_max_pct": 130.6,
+            "sys_cpu_mean_pct": 5.2,
+            "rss_max_mb": 3003.46,
+            "gpu_util_mean_pct": 99.73,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1195.62,
+            "vram_used_max_mb": 1195.62,
+            "power_mean_w": 114.05,
+            "temp_max_c": 72.0
+          }
+        },
+        "8": {
+          "batch_size": 8,
+          "iters": 100,
+          "throughput_fps": 636.41,
+          "latency_ms": {
+            "count": 100,
+            "mean": 12.57,
+            "p50": 12.506,
+            "p95": 12.559,
+            "p99": 14.278,
+            "max": 14.393
+          },
+          "per_image_ms": 1.563,
+          "hardware": {
+            "samples": 23,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 106.5,
+            "proc_cpu_max_pct": 132.1,
+            "sys_cpu_mean_pct": 4.91,
+            "rss_max_mb": 3081.39,
+            "gpu_util_mean_pct": 100.0,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1335.62,
+            "vram_used_max_mb": 1335.62,
+            "power_mean_w": 138.93,
+            "temp_max_c": 72.0
+          }
+        },
+        "16": {
+          "batch_size": 16,
+          "iters": 100,
+          "throughput_fps": 589.45,
+          "latency_ms": {
+            "count": 100,
+            "mean": 27.144,
+            "p50": 26.999,
+            "p95": 28.545,
+            "p99": 29.694,
+            "max": 29.753
+          },
+          "per_image_ms": 1.687,
+          "hardware": {
+            "samples": 50,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 105.68,
+            "proc_cpu_max_pct": 131.6,
+            "sys_cpu_mean_pct": 5.24,
+            "rss_max_mb": 3132.89,
+            "gpu_util_mean_pct": 100.0,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1535.62,
+            "vram_used_max_mb": 1535.62,
+            "power_mean_w": 153.8,
+            "temp_max_c": 72.0
+          }
+        }
+      }
+    },
+    "onnxruntime_cuda": {
+      "backend": "onnxruntime_cuda",
+      "model_file": "yolo11s_dynamic.onnx",
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "iters": 200,
+          "throughput_fps": 267.91,
+          "latency_ms": {
+            "count": 200,
+            "mean": 3.732,
+            "p50": 3.721,
+            "p95": 3.749,
+            "p99": 4.063,
+            "max": 5.363
+          },
+          "per_image_ms": 3.721,
+          "hardware": {
+            "samples": 13,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 108.8,
+            "proc_cpu_max_pct": 130.0,
+            "sys_cpu_mean_pct": 5.06,
+            "rss_max_mb": 3454.86,
+            "gpu_util_mean_pct": 93.46,
+            "gpu_util_max_pct": 95.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1367.62,
+            "vram_used_max_mb": 1367.62,
+            "power_mean_w": 82.81,
+            "temp_max_c": 67.0
+          }
+        },
+        "4": {
+          "batch_size": 4,
+          "iters": 200,
+          "throughput_fps": 305.1,
+          "latency_ms": {
+            "count": 200,
+            "mean": 13.11,
+            "p50": 13.028,
+            "p95": 13.592,
+            "p99": 14.781,
+            "max": 16.015
+          },
+          "per_image_ms": 3.257,
+          "hardware": {
+            "samples": 48,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 107.71,
+            "proc_cpu_max_pct": 129.9,
+            "sys_cpu_mean_pct": 5.11,
+            "rss_max_mb": 3539.39,
+            "gpu_util_mean_pct": 98.27,
+            "gpu_util_max_pct": 99.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 2135.62,
+            "vram_used_max_mb": 2135.62,
+            "power_mean_w": 123.81,
+            "temp_max_c": 68.0
+          }
+        },
+        "8": {
+          "batch_size": 8,
+          "iters": 100,
+          "throughput_fps": 292.01,
+          "latency_ms": {
+            "count": 100,
+            "mean": 27.396,
+            "p50": 27.249,
+            "p95": 28.735,
+            "p99": 29.072,
+            "max": 30.114
+          },
+          "per_image_ms": 3.406,
+          "hardware": {
+            "samples": 50,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 107.62,
+            "proc_cpu_max_pct": 130.3,
+            "sys_cpu_mean_pct": 5.16,
+            "rss_max_mb": 3633.9,
+            "gpu_util_mean_pct": 99.0,
+            "gpu_util_max_pct": 99.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 3159.62,
+            "vram_used_max_mb": 3159.62,
+            "power_mean_w": 128.72,
+            "temp_max_c": 68.0
+          }
+        },
+        "16": {
+          "batch_size": 16,
+          "iters": 100,
+          "throughput_fps": 265.82,
+          "latency_ms": {
+            "count": 100,
+            "mean": 60.191,
+            "p50": 59.91,
+            "p95": 61.698,
+            "p99": 62.757,
+            "max": 62.863
+          },
+          "per_image_ms": 3.744,
+          "hardware": {
+            "samples": 112,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 106.46,
+            "proc_cpu_max_pct": 131.9,
+            "sys_cpu_mean_pct": 5.24,
+            "rss_max_mb": 3746.47,
+            "gpu_util_mean_pct": 99.76,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 4183.62,
+            "vram_used_max_mb": 4183.62,
+            "power_mean_w": 126.32,
+            "temp_max_c": 68.0
+          }
+        }
+      }
+    },
+    "tensorrt_fp16": {
+      "backend": "tensorrt_fp16",
+      "model_file": "yolo11s_fp16.engine",
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "iters": 200,
+          "throughput_fps": 1008.09,
+          "latency_ms": {
+            "count": 200,
+            "mean": 0.992,
+            "p50": 0.99,
+            "p95": 1.002,
+            "p99": 1.007,
+            "max": 1.044
+          },
+          "per_image_ms": 0.99,
+          "hardware": {
+            "samples": 3,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 112.1,
+            "proc_cpu_max_pct": 129.3,
+            "sys_cpu_mean_pct": 4.83,
+            "rss_max_mb": 3535.59,
+            "gpu_util_mean_pct": 0.0,
+            "gpu_util_max_pct": 0.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1413.62,
+            "vram_used_max_mb": 1413.62,
+            "power_mean_w": 95.62,
+            "temp_max_c": 57.0
+          }
+        },
+        "4": {
+          "batch_size": 4,
+          "iters": 200,
+          "throughput_fps": 1456.65,
+          "latency_ms": {
+            "count": 200,
+            "mean": 2.746,
+            "p50": 2.719,
+            "p95": 2.79,
+            "p99": 3.289,
+            "max": 3.697
+          },
+          "per_image_ms": 0.68,
+          "hardware": {
+            "samples": 10,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 105.22,
+            "proc_cpu_max_pct": 128.5,
+            "sys_cpu_mean_pct": 5.13,
+            "rss_max_mb": 3535.63,
+            "gpu_util_mean_pct": 99.2,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1453.62,
+            "vram_used_max_mb": 1453.62,
+            "power_mean_w": 105.3,
+            "temp_max_c": 76.0
+          }
+        },
+        "8": {
+          "batch_size": 8,
+          "iters": 100,
+          "throughput_fps": 1296.9,
+          "latency_ms": {
+            "count": 100,
+            "mean": 6.168,
+            "p50": 6.151,
+            "p95": 6.195,
+            "p99": 6.558,
+            "max": 7.429
+          },
+          "per_image_ms": 0.769,
+          "hardware": {
+            "samples": 11,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 106.14,
+            "proc_cpu_max_pct": 132.0,
+            "sys_cpu_mean_pct": 4.77,
+            "rss_max_mb": 3573.14,
+            "gpu_util_mean_pct": 99.45,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1553.62,
+            "vram_used_max_mb": 1553.62,
+            "power_mean_w": 151.83,
+            "temp_max_c": 74.0
+          }
+        },
+        "16": {
+          "batch_size": 16,
+          "iters": 100,
+          "throughput_fps": 1164.45,
+          "latency_ms": {
+            "count": 100,
+            "mean": 13.74,
+            "p50": 13.657,
+            "p95": 14.101,
+            "p99": 16.054,
+            "max": 16.351
+          },
+          "per_image_ms": 0.854,
+          "hardware": {
+            "samples": 25,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 106.12,
+            "proc_cpu_max_pct": 129.1,
+            "sys_cpu_mean_pct": 4.89,
+            "rss_max_mb": 3610.64,
+            "gpu_util_mean_pct": 88.4,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1733.62,
+            "vram_used_max_mb": 1733.62,
+            "power_mean_w": 137.6,
+            "temp_max_c": 73.0
+          }
+        }
+      }
+    },
+    "tensorrt_int8": {
+      "backend": "tensorrt_int8",
+      "model_file": "yolo11s_int8.engine",
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "iters": 200,
+          "throughput_fps": 1101.25,
+          "latency_ms": {
+            "count": 200,
+            "mean": 0.908,
+            "p50": 0.908,
+            "p95": 0.914,
+            "p99": 0.924,
+            "max": 0.948
+          },
+          "per_image_ms": 0.908,
+          "hardware": {
+            "samples": 3,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 100.27,
+            "proc_cpu_max_pct": 113.4,
+            "sys_cpu_mean_pct": 4.83,
+            "rss_max_mb": 3536.93,
+            "gpu_util_mean_pct": 55.0,
+            "gpu_util_max_pct": 55.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1405.62,
+            "vram_used_max_mb": 1405.62,
+            "power_mean_w": 150.3,
+            "temp_max_c": 65.0
+          }
+        },
+        "4": {
+          "batch_size": 4,
+          "iters": 200,
+          "throughput_fps": 1815.81,
+          "latency_ms": {
+            "count": 200,
+            "mean": 2.203,
+            "p50": 2.186,
+            "p95": 2.224,
+            "p99": 2.784,
+            "max": 2.943
+          },
+          "per_image_ms": 0.546,
+          "hardware": {
+            "samples": 8,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 107.82,
+            "proc_cpu_max_pct": 113.2,
+            "sys_cpu_mean_pct": 4.85,
+            "rss_max_mb": 3536.93,
+            "gpu_util_mean_pct": 97.5,
+            "gpu_util_max_pct": 99.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1445.62,
+            "vram_used_max_mb": 1445.62,
+            "power_mean_w": 118.19,
+            "temp_max_c": 78.0
+          }
+        },
+        "8": {
+          "batch_size": 8,
+          "iters": 100,
+          "throughput_fps": 1718.47,
+          "latency_ms": {
+            "count": 100,
+            "mean": 4.655,
+            "p50": 4.639,
+            "p95": 4.682,
+            "p99": 5.07,
+            "max": 5.94
+          },
+          "per_image_ms": 0.58,
+          "hardware": {
+            "samples": 8,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 105.5,
+            "proc_cpu_max_pct": 113.6,
+            "sys_cpu_mean_pct": 4.75,
+            "rss_max_mb": 3574.43,
+            "gpu_util_mean_pct": 99.0,
+            "gpu_util_max_pct": 99.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1545.62,
+            "vram_used_max_mb": 1545.62,
+            "power_mean_w": 150.7,
+            "temp_max_c": 70.0
+          }
+        },
+        "16": {
+          "batch_size": 16,
+          "iters": 100,
+          "throughput_fps": 1612.32,
+          "latency_ms": {
+            "count": 100,
+            "mean": 9.923,
+            "p50": 9.853,
+            "p95": 10.212,
+            "p99": 11.427,
+            "max": 11.644
+          },
+          "per_image_ms": 0.616,
+          "hardware": {
+            "samples": 18,
+            "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+            "proc_cpu_mean_pct": 107.32,
+            "proc_cpu_max_pct": 113.3,
+            "sys_cpu_mean_pct": 5.24,
+            "rss_max_mb": 3611.93,
+            "gpu_util_mean_pct": 83.33,
+            "gpu_util_max_pct": 100.0,
+            "nvdec_util_mean_pct": 0.0,
+            "nvdec_util_max_pct": 0.0,
+            "vram_used_mean_mb": 1745.62,
+            "vram_used_max_mb": 1745.62,
+            "power_mean_w": 135.3,
+            "temp_max_c": 77.0
+          }
+        }
+      }
+    }
+  },
+  "agreement_vs_fp32": {
+    "pytorch_fp32": {
+      "precision_vs_fp32": 1.0,
+      "recall_vs_fp32": 1.0,
+      "f1_vs_fp32": 1.0,
+      "mean_iou": 1.0,
+      "ref_total_dets": 121,
+      "cand_total_dets": 121
+    },
+    "pytorch_fp16": {
+      "precision_vs_fp32": 1.0,
+      "recall_vs_fp32": 1.0,
+      "f1_vs_fp32": 1.0,
+      "mean_iou": 0.9945,
+      "ref_total_dets": 121,
+      "cand_total_dets": 121
+    },
+    "onnxruntime_cuda": {
+      "precision_vs_fp32": 1.0,
+      "recall_vs_fp32": 1.0,
+      "f1_vs_fp32": 1.0,
+      "mean_iou": 0.9999,
+      "ref_total_dets": 121,
+      "cand_total_dets": 121
+    },
+    "tensorrt_fp16": {
+      "precision_vs_fp32": 1.0,
+      "recall_vs_fp32": 0.9917,
+      "f1_vs_fp32": 0.9959,
+      "mean_iou": 0.9944,
+      "ref_total_dets": 121,
+      "cand_total_dets": 120
+    },
+    "tensorrt_int8": {
+      "precision_vs_fp32": 0.6769,
+      "recall_vs_fp32": 0.3636,
+      "f1_vs_fp32": 0.4731,
+      "mean_iou": 0.9268,
+      "ref_total_dets": 121,
+      "cand_total_dets": 65
+    }
+  }
+}

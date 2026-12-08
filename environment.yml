@@ -1,0 +1,17 @@
+name: ezviz-cv
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      # Phase 0: Hardware probe, RTSP, ONVIF/PTZ
+      - python-dotenv>=1.0.1
+      - onvif-zeep>=0.2.12
+      - av>=13.0.0
+      - pyyaml>=6.0.2
+      - rich>=13.9.0
+      - httpx>=0.27.2
+      # Phase 1-2 (install with CUDA 12.8 index for RTX 5060 Ti Blackwell):
+      # pip install --index-url https://download.pytorch.org/whl/cu128 torch torchvision
+      # pip install ultralytics onnxruntime-gpu tensorrt pynvml

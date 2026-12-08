@@ -1,0 +1,9 @@
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    container_name: ezviz-bench-mediamtx
+    ports:
+      - "127.0.0.1:18554:18554"
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    restart: "no"

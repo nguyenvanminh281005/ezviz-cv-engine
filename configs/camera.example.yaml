@@ -1,0 +1,24 @@
+# Copy to `configs/camera.yaml` after Phase 0 probe confirms exact RTSP paths.
+camera:
+  name: ezviz-cs-ty1-r105-3mp
+  ip: ${EZVIZ_IP}
+  rtsp_port: ${EZVIZ_RTSP_PORT}
+  onvif_port: ${EZVIZ_ONVIF_PORT}
+  username: ${EZVIZ_USER}
+  # Verified via scripts/probe_camera.py (Phase 0)
+  streams:
+    main:
+      path: /Streaming/Channels/101?transportmode=unicast&profile=Profile_1
+      codec: hevc
+      expected_resolution: [2304, 1296]
+      expected_fps: 15
+    sub:
+      path: /Streaming/Channels/102?transportmode=unicast&profile=Profile_2
+      codec: hevc
+      expected_resolution: [768, 432]
+      expected_fps: 10
+  ptz:
+    enabled: true # Verified local ONVIF PTZ (move ~139ms, stop ~66ms)
+    profile_token: Profile_1
+    deadzone_ratio: 0.12
+    min_command_interval_ms: 250
