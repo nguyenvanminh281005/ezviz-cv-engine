@@ -32,6 +32,7 @@ EZVIZ CS-TY1 3MP (LAN RTSP 554 + Local ONVIF 80)
 [ByteTrack + Spatial]    ── Multi-object tracking + ROI intrusion, loitering dwell, tripwire count
    │
    ├──▶ [Active ONVIF PTZ]     ── Async worker + dead-zone pulse-damped PD + auto-return Home preset
+   ├──▶ [YOLO11-Pose Cascade]  ── Conditional TRT FP16 (`1.06 ms`) Fall Detection & Hands-Free Gestures
    ├──▶ [Event Ring Buffer]    ── 3s pre + 5s post MP4 clip + JPEG + JSON EventPayload (Tier-1 contract)
    └──▶ [HTTP Control & Metrics] ── Live MJPEG `/stream` + `/metrics` + `/ptz/*`, `/zones`, `/occupancy`
 ```
@@ -52,7 +53,7 @@ It is intentionally decoupled from VLM reasoning and web UI, exposing two clean 
   - **PTZ Control:** `GET /ptz/status`, `POST /ptz/move`, `POST /ptz/stop`, `POST /ptz/home`, `POST /ptz/set-home`, `POST /ptz/auto-track` (with automatic return to `sentinel_home` preset after idle)
   - **Spatial & Occupancy:** `GET`/`PUT /zones` (hot-reload doorway tripwire persisted to `configs/zones.json`), `GET`/`POST /occupancy` (Home-gated room occupancy counter persisted to `data/occupancy.json`)
 
-> **Companion Repo (Tier 2 & 3):** For downstream Local VLM semantic reasoning, policy triage, HITL Telegram alerts, face recognition, event memory Q&A, and the Next.js Web Dashboard, see **[`ezviz-vlm-sentinel`](../ezviz-vlm-sentinel)**.
+> **Companion Repo (Tier 2 & 3):** For downstream Local VLM semantic reasoning, policy triage, HITL Telegram alerts, face recognition, event memory Q&A, and the Next.js Web Dashboard, see **[`ezviz-vlm-sentinel`](https://github.com/nguyenvanminh281005/ezviz-vlm-sentinel)**.
 
 ---
 
@@ -63,13 +64,13 @@ Full report: [b1_inference_summary.md](benchmarks/results/b1_inference_summary.m
 
 | Backend | Batch=1 P50 (ms) | Batch=1 FPS | Batch=4 FPS | Batch=16 FPS | Speedup (bs=1 / bs=16) | F1 vs FP32 | Mean IoU |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `pytorch_fp32` | 2.70 | 365.8 | 370.4 | 311.8 | 1.00× / 1.00× | 100.0% | 1.000 |
-| `pytorch_fp16` | 1.82 | 535.4 | 651.9 | 589.5 | 1.46× / 1.89× | 100.0% | 0.995 |
-| `onnxruntime_cuda` | 3.72 | 267.9 | 305.1 | 265.8 | 0.73× / 0.85× | 100.0% | 1.000 |
-| **`tensorrt_fp16`** | **0.99** | **1,008.1** | **1,456.7** | **1,164.5** | **2.76× / 3.73×** | **99.6%** | **0.994** |
-| `tensorrt_int8` (Q/DQ) | **0.91** | **1,101.2** | **1,815.8** | **1,612.3** | **3.01× / 5.17×** | 47.3%* | 0.927 |
+| `pytorch_fp32` | 2.70 | 359.4 | 360.1 | 304.0 | 1.00× / 1.00× | 100.0% | 1.000 |
+| `pytorch_fp16` | 1.84 | 515.3 | 637.5 | 574.7 | 1.43× / 1.89× | 99.4% | 0.994 |
+| `onnxruntime_cuda` | 3.75 | 259.6 | 298.2 | 259.4 | 0.72× / 0.85× | 100.0% | 1.000 |
+| **`tensorrt_fp16`** | **0.99** | **980.5** | **1,424.3** | **1,138.5** | **2.73× / 3.75×** | **99.4%** | **0.994** |
+| **`tensorrt_int8` (Mixed FP16+INT8)** | **0.92** | **1,069.9** | **1,651.8** | **1,356.6** | **2.98× / 4.46×** | **88.1%*** | **0.983** |
 
-*\*Honest quantization takeaway: un-tuned MinMax INT8 PTQ on 2 static indoor clips caused low-confidence detections (`0.25–0.31`) to drop below threshold, making **TensorRT 11 FP16 (`0.99 ms`, `99.6%` F1)** the clear Pareto winner.*
+*\*Quantization ablation takeaway: Naive all-Conv MinMax INT8 PTQ dropped F1 to **`47.3%`** (`IoU 0.927`). Switching to **sensitivity-guided Mixed-Precision FP16+INT8** (keeping stem `/model.0–1`, C2PSA `/model.10`, FPN outputs `/model.13,16,19,22`, and Detect head `/model.23` in FP16 Tensor Cores while running backbone Convs in Percentile-calibrated INT8 across Day+IR clips) boosted F1 by **+40.8 pts (`47.3% → 88.1%`, `IoU 0.983`, `100%` on `person`)** while staying faster than FP16 (**`0.92 ms` bs=1, `1,652 FPS` bs=4**).*
 
 ![Benchmark B1 Chart](benchmarks/results/b1_inference_chart.png)
 
@@ -121,15 +122,27 @@ Full report: [b5_day_vs_ir_summary.md](benchmarks/results/b5_day_vs_ir_summary.m
 | Condition | Chroma Spread | Sharpness | Backend | `person` Presence | `person` Conf P50 | F1 vs FP32 (All) | Mean IoU | ByteTrack IDs / Mean Span |
 |---|---:|---:|---|---:|---:|---:|---:|---:|
 | `daylight` (Color) | `19.29` | `818.8` | **`tensorrt_fp16`** | **91.0%** | **0.878** | **99.9%** | **0.994** | **`3` IDs / `91.0f`** |
-| `daylight` (Color) | `19.29` | `818.8` | `tensorrt_int8` | 87.3% | 0.855 | 71.2% | 0.941 | `4` IDs / `64.8f` |
+| `daylight` (Color) | `19.29` | `818.8` | **`tensorrt_int8` (Mixed)** | **90.0%** | **0.872** | **87.3%** | **0.977** | `4` IDs / `68.2f` |
 | `night_ir` (Mono IR) | **`0.00`** | `322.1` | **`tensorrt_fp16`** | **79.1%** | **0.869** | **99.5%** | **0.994** | **`6` IDs / `40.3f`** |
-| `night_ir` (Mono IR) | **`0.00`** | `322.1` | `tensorrt_int8` | 78.7% | 0.851 | 76.9% | 0.950 | `5` IDs / `48.2f` |
+| `night_ir` (Mono IR) | **`0.00`** | `322.1` | **`tensorrt_int8` (Mixed)** | **78.1%** | **0.868** | **88.7%** | **0.981** | **`4` IDs / `60.0f`** |
 
 *Key findings:*
-* **Zero FP16 IR penalty:** `tensorrt_fp16` holds **99.5% F1 / 0.994 IoU** vs `pytorch_fp32` in pure monochrome IR (`ChromaSpread = 0.00`) with `person` confidence P50 remaining high (**`0.869`** vs **`0.878`** lit) and graceful threshold sweep (`79.1% → 73.4%` across `conf 0.25 → 0.65`).
+* **Zero FP16 IR penalty & recovered INT8:** `tensorrt_fp16` holds **99.5% F1 / 0.994 IoU** vs `pytorch_fp32` in pure monochrome IR (`ChromaSpread = 0.00`), while **Mixed-Precision FP16+INT8** recovers IR F1 from `76.9% → 88.7%` (`IoU 0.981`) and Daylight F1 from `71.2% → 87.3%` (`IoU 0.977`).
 * **Tracking fragmentation is the real IR bottleneck:** IR optics/motion blur cuts frame sharpness **2.5×** (`818.8 → 322.1`), causing ByteTrack mean track lifespan to drop **2.26×** (`91.0f` / `3` IDs in color → `40.3f` / `6` IDs in IR).
 
 ![Benchmark B5 Chart](benchmarks/results/b5_day_vs_ir_chart.png)
+
+---
+
+### Conditional YOLO11s-Pose Cascade (Fall Detection & Hands-Free Gesture Control)
+
+* **Engine:** `YOLO11s-Pose` TensorRT 11 FP16 (`models/yolo11s-pose_fp16.engine`), triggered conditionally only when a `person` track is active: **`1.06 ms` P50** (`1.18 ms` P95, **`922.5 FPS`** bs=1; **`1,384.5 FPS`** bs=4).
+* **Real-Clip Validation (Day & IR Night walking clips):** detects COCO-17 skeletons on **95.3%** of Daylight frames (`torso_angle` P50 `5.0°`, P95 `16.1°`) and **81.1%** of IR Night frames (`torso_angle` P50 `4.2°`, P95 `13.9°`) with **`0` false-alarm falls** and **`0` false-alarm gestures**.
+* **Fall Detection (`--pose`):** multi-cue temporal state machine (torso angle `≥ 52°`, horizontal aspect ratio, rapid vertical drop boost, sustained confirmation `1.2–2.0s`, cooldown) emitting high-priority `fall_detected` events into the ring buffer, Telegram/Webhook dispatcher, and `ezviz-vlm-sentinel`.
+* **Hands-Free Gesture Control (`--pose-gestures`, held ≥ 1.0s):**
+  * **Both Hands Up** → toggle PTZ auto-tracking ON/OFF
+  * **Right Hand Up** → return PTZ to saved `sentinel_home` preset
+  * **Left Hand Up** → capture instant snapshot/clip event (`gesture_snapshot`)
 
 ---
 
@@ -164,14 +177,15 @@ cp .env.example .env
 # 3. Probe camera RTSP + ONVIF PTZ & record sample clips
 python scripts/probe_camera.py --test-ptz --record-seconds 20 --tag day
 
-# 4. Export YOLO11s ONNX + TensorRT 11 FP16 & Q/DQ INT8 engines
+# 4. Export YOLO11s (FP16 & Mixed FP16+INT8) and optional YOLO11s-Pose (FP16) engines
 python -m ezviz_cv.inference.exporter --model yolo11s.pt --max-batch 16
+python -m ezviz_cv.inference.exporter --model yolo11s-pose.pt --max-batch 8 --skip-int8
 
-# 5. Run live surveillance + optional Active PTZ Auto-Tracking
-python scripts/run_live.py --stream main --ptz --save-events --port 9108
+# 5. Run live surveillance + Active PTZ + optional Pose Fall Detection & Gesture Control
+python scripts/run_live.py --stream main --ptz --pose --pose-gestures --save-events --port 9108
 # Open live MJPEG preview: http://127.0.0.1:9108/stream
 # Scrape Prometheus metrics: http://127.0.0.1:9108/metrics
 
-# 6. Run test suite (24 unit & integration tests)
+# 6. Run test suite (30 unit & integration tests)
 pytest -v
 ```

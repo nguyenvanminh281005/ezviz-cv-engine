@@ -26,11 +26,18 @@ from rich.console import Console
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from ezviz_cv.analytics import ROIZone, SpatialAnalyticsEngine, Tripwire  # noqa: E402
+from ezviz_cv.analytics import AnalyticsEvent, ROIZone, SpatialAnalyticsEngine, Tripwire  # noqa: E402
 from ezviz_cv.config import load_camera_config  # noqa: E402
 from ezviz_cv.inference import create_detector  # noqa: E402
 from ezviz_cv.ingest import LatestFrameRTSPReader  # noqa: E402
 from ezviz_cv.pipeline import CVPipeline, render_overlay  # noqa: E402
+from ezviz_cv.pose import (  # noqa: E402
+    FallDetector,
+    GestureRecognizer,
+    PoseDetector,
+    associate_poses_to_tracks,
+    render_pose_overlay,
+)
 from ezviz_cv.ptz import ONVIFPTZClient, PTZControlConfig, PTZTrackingController  # noqa: E402
 from ezviz_cv.sinks import EventClipRingBuffer, EventDispatcher  # noqa: E402
 from ezviz_cv.telemetry.metrics import TelemetryHTTPServer  # noqa: E402
@@ -79,6 +86,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--port", type=int, default=9108, help="HTTP port for /stream and /metrics")
     p.add_argument("--host", default="127.0.0.1", help="HTTP bind address")
     p.add_argument("--save-events", action="store_true", help="Save pre/post MP4 clips & JSONL events")
+    p.add_argument("--pose", action="store_true", help="Enable conditional YOLO11-Pose TensorRT Fall Detection")
+    p.add_argument("--pose-gestures", action="store_true", help="Enable hands-free Pose Gesture Control (implies --pose)")
+    p.add_argument("--pose-model", default=None, help="Override YOLO11-Pose model path (.engine or .pt)")
     p.add_argument("--duration", type=float, default=0.0, help="Auto-stop after N seconds (0 = infinite)")
     return p.parse_args()
 
@@ -113,6 +123,37 @@ def main() -> int:
 
     det = create_detector(args.detect_backend, model_path, imgsz=640, conf_thres=args.conf)
     det.warmup(batch_size=1, iters=20)
+
+    pose_enabled = bool(args.pose or args.pose_gestures)
+    pose_det: PoseDetector | None = None
+    fall_detector: FallDetector | None = None
+    gesture_recognizer: GestureRecognizer | None = None
+    if pose_enabled:
+        pose_path = (
+            Path(args.pose_model)
+            if args.pose_model
+            else (REPO_ROOT / "models" / "yolo11s-pose_fp16.engine")
+        )
+        pose_backend = "tensorrt_fp16" if pose_path.suffix == ".engine" else "pytorch_fp16"
+        if not pose_path.exists():
+            fallback_pt = REPO_ROOT / "models" / "yolo11s-pose.pt"
+            if fallback_pt.exists():
+                pose_path = fallback_pt
+                pose_backend = "pytorch_fp16"
+            else:
+                console.print(
+                    f"[yellow]Pose model not found ({pose_path}); run exporter for yolo11s-pose.pt first.[/yellow]"
+                )
+                pose_enabled = False
+        if pose_enabled:
+            pose_det = PoseDetector(pose_backend, pose_path, imgsz=640, conf_thres=args.conf)
+            pose_det.warmup(batch_size=1, iters=15)
+            fall_detector = FallDetector()
+            gesture_recognizer = GestureRecognizer() if args.pose_gestures else None
+            console.print(
+                f"[bold cyan]POSE ENGINE ON[/bold cyan] ({pose_backend}: {pose_path.name}) | "
+                f"FallDetection=ON | Gestures={'ON' if args.pose_gestures else 'OFF'}"
+            )
 
     # Load saved normalized doorway tripwire from configs/zones.json (if any)
     zones_file = REPO_ROOT / "configs" / "zones.json"
@@ -457,9 +498,74 @@ def main() -> int:
                     f"v=({dec.vx:+.2f},{dec.vy:+.2f})"
                 )
 
-            # Annotated preview + dead-zone crosshair
+            # Conditional YOLO11-Pose cascade (runs only when a target/person track exists)
+            poses = []
+            pose_events = []
+            pose_infer_ms = 0.0
+            if pose_det is not None and any(tr.label == "person" for tr in res.tracks):
+                pout = pose_det.predict([pkt.frame])
+                pose_infer_ms = pout.infer_ms
+                poses = pout.poses[0] if pout.poses else []
+                associate_poses_to_tracks(poses, res.tracks)
+                if fall_detector is not None:
+                    fall_evs = fall_detector.update(poses, now)
+                    pose_events.extend(fall_evs)
+                    for fev in fall_evs:
+                        http_srv.inc_counter("ezviz_falls_detected_total", 1)
+                        res.events.append(
+                            AnalyticsEvent(
+                                event_type="fall_detected",
+                                zone_name="pose_guard",
+                                track_id=fev.track_id,
+                                label="person",
+                                timestamp=fev.timestamp,
+                                dwell_sec=float(fev.details.get("sustained_sec", 0.0)),
+                                xyxy=fev.xyxy,
+                            )
+                        )
+                        console.print(
+                            f"[bold red]FALL DETECTED[/bold red] #{fev.track_id} "
+                            f"angle={fev.details.get('torso_angle_deg')}deg "
+                            f"sustained={fev.details.get('sustained_sec')}s"
+                        )
+                if gesture_recognizer is not None:
+                    gest_evs = gesture_recognizer.update(poses, now)
+                    pose_events.extend(gest_evs)
+                    for gev in gest_evs:
+                        http_srv.inc_counter("ezviz_gestures_triggered_total", 1)
+                        console.print(f"[bold cyan]GESTURE[/bold cyan] {gev.event_type} (#{gev.track_id})")
+                        if gev.event_type == "gesture_both_hands_up" and ptz_client is not None:
+                            ptz_state["auto_track"] = not bool(ptz_state["auto_track"])
+                            if not ptz_state["auto_track"]:
+                                ptz_client.send_stop()
+                            elif ptz_ctrl is not None:
+                                ptz_ctrl.reset()
+                            console.print(
+                                f"[bold magenta]GESTURE -> PTZ AUTO-TRACK {'ON' if ptz_state['auto_track'] else 'OFF'}[/bold magenta]"
+                            )
+                        elif gev.event_type == "gesture_right_hand_up" and ptz_client is not None:
+                            ptz_state["manual_override_until"] = now + 4.0
+                            ptz_client.send_goto_preset(ptz_home_token)
+                            if ptz_ctrl is not None:
+                                ptz_ctrl._moved_from_home = False
+                            console.print("[bold magenta]GESTURE -> PTZ RETURN HOME[/bold magenta]")
+                        elif gev.event_type == "gesture_left_hand_up":
+                            res.events.append(
+                                AnalyticsEvent(
+                                    event_type="gesture_snapshot",
+                                    zone_name="pose_gesture",
+                                    track_id=gev.track_id,
+                                    label="person",
+                                    timestamp=gev.timestamp,
+                                    xyxy=gev.xyxy,
+                                )
+                            )
+            http_srv.set_gauge("ezviz_pose_infer_ms", pose_infer_ms)
+
+            # Annotated preview + dead-zone crosshair + optional pose skeleton
             fps_est = frames_since_log / max(now - t_last_log, 1e-3)
-            hud = f"FPS:{fps_est:.1f} Inf:{res.timings.infer_ms:.2f}ms Trk:{len(res.tracks)}{ptz_status_txt}"
+            pose_hud = f" Pose:{pose_infer_ms:.1f}ms" if pose_det is not None else ""
+            hud = f"FPS:{fps_est:.1f} Inf:{res.timings.infer_ms:.2f}ms{pose_hud} Trk:{len(res.tracks)}{ptz_status_txt}"
             vis = render_overlay(
                 pkt.frame,
                 res.tracks,
@@ -467,6 +573,8 @@ def main() -> int:
                 tripwires=pipe.analytics.tripwires,
                 fps_text=hud,
             )
+            if poses or pose_events:
+                vis = render_pose_overlay(vis, poses, pose_events)
             if ptz_ctrl is not None:
                 dzx = int(ptz_ctrl.cfg.deadzone_x * pkt.width * 0.5)
                 dzy = int(ptz_ctrl.cfg.deadzone_y * pkt.height * 0.5)

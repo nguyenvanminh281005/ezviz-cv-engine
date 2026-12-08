@@ -1,6 +1,6 @@
 {
   "benchmark": "B5_day_vs_ir",
-  "timestamp": "2026-12-08T22:28:30.777737",
+  "timestamp": "2026-12-08T23:02:01.099264",
   "gpu": "NVIDIA GeForce RTX 5060 Ti",
   "target_label": "person",
   "eval_conf": 0.25,
@@ -23,11 +23,11 @@
           "model_file": "yolo11s.pt",
           "latency_ms": {
             "count": 299,
-            "mean": 4.674,
-            "p50": 4.368,
-            "p95": 5.811,
-            "p99": 8.134,
-            "max": 33.821
+            "mean": 4.671,
+            "p50": 4.367,
+            "p95": 5.482,
+            "p99": 5.932,
+            "max": 39.673
           },
           "detections": {
             "eval_conf": 0.25,
@@ -111,11 +111,11 @@
           "model_file": "yolo11s_fp16.engine",
           "latency_ms": {
             "count": 299,
-            "mean": 2.748,
-            "p50": 2.621,
-            "p95": 3.464,
-            "p99": 4.628,
-            "max": 5.733
+            "mean": 2.755,
+            "p50": 2.643,
+            "p95": 3.348,
+            "p99": 4.407,
+            "max": 5.947
           },
           "detections": {
             "eval_conf": 0.25,
@@ -199,88 +199,88 @@
           "model_file": "yolo11s_int8.engine",
           "latency_ms": {
             "count": 299,
-            "mean": 2.643,
-            "p50": 2.522,
-            "p95": 3.145,
-            "p99": 4.745,
-            "max": 5.33
+            "mean": 2.676,
+            "p50": 2.581,
+            "p95": 3.102,
+            "p99": 4.357,
+            "max": 4.591
           },
           "detections": {
             "eval_conf": 0.25,
-            "total_detections": 586,
-            "dets_per_frame": 1.96,
+            "total_detections": 666,
+            "dets_per_frame": 2.227,
             "target_label": "person",
-            "target_frame_presence_pct": 87.29,
+            "target_frame_presence_pct": 89.97,
             "all_conf": {
-              "count": 586,
-              "mean": 0.5612,
-              "p10": 0.2753,
-              "p50": 0.42,
-              "p90": 0.9008
+              "count": 666,
+              "mean": 0.5552,
+              "p10": 0.272,
+              "p50": 0.4534,
+              "p90": 0.9038
             },
             "target_conf": {
-              "count": 265,
-              "mean": 0.8151,
-              "p10": 0.6408,
-              "p50": 0.855,
-              "p90": 0.9175
+              "count": 274,
+              "mean": 0.8194,
+              "p10": 0.6292,
+              "p50": 0.8721,
+              "p90": 0.9243
             },
             "top_classes": {
-              "person": 265,
-              "handbag": 91,
-              "potted plant": 45,
+              "person": 274,
+              "handbag": 134,
+              "potted plant": 87,
               "bird": 43,
-              "bench": 38,
-              "toilet": 36
+              "couch": 28,
+              "sink": 24
             },
             "threshold_sweep": {
               "0.25": {
-                "all_dets_per_frame": 1.96,
-                "target_dets_per_frame": 0.886,
-                "target_frame_rate_pct": 87.29
+                "all_dets_per_frame": 2.227,
+                "target_dets_per_frame": 0.916,
+                "target_frame_rate_pct": 89.97
               },
               "0.35": {
-                "all_dets_per_frame": 1.187,
-                "target_dets_per_frame": 0.849,
-                "target_frame_rate_pct": 84.62
+                "all_dets_per_frame": 1.518,
+                "target_dets_per_frame": 0.893,
+                "target_frame_rate_pct": 87.96
               },
               "0.50": {
-                "all_dets_per_frame": 0.93,
-                "target_dets_per_frame": 0.833,
-                "target_frame_rate_pct": 82.94
+                "all_dets_per_frame": 1.013,
+                "target_dets_per_frame": 0.86,
+                "target_frame_rate_pct": 85.95
               },
               "0.65": {
-                "all_dets_per_frame": 0.836,
-                "target_dets_per_frame": 0.796,
-                "target_frame_rate_pct": 79.6
+                "all_dets_per_frame": 0.849,
+                "target_dets_per_frame": 0.816,
+                "target_frame_rate_pct": 81.61
               }
             }
           },
           "tracking": {
             "unique_track_ids": 4,
-            "frames_with_track": 258,
-            "track_coverage_pct": 86.29,
-            "mean_active_tracks": 0.866,
-            "mean_track_lifespan_frames": 64.75,
-            "max_track_lifespan_frames": 221,
-            "fragmentation_ratio": 3.985,
-            "count_jitter_mean": 0.0503
+            "frames_with_track": 266,
+            "track_coverage_pct": 88.96,
+            "mean_active_tracks": 0.913,
+            "mean_track_lifespan_frames": 68.25,
+            "max_track_lifespan_frames": 262,
+            "fragmentation_ratio": 3.897,
+            "count_jitter_mean": 0.0638
           },
           "parity_all_vs_fp32": {
-            "precision_vs_fp32": 0.7816,
-            "recall_vs_fp32": 0.6543,
-            "f1_vs_fp32": 0.7123,
-            "mean_iou": 0.9412,
+            "precision_vs_fp32": 0.8949,
+            "recall_vs_fp32": 0.8514,
+            "f1_vs_fp32": 0.8726,
+            "mean_iou": 0.9772,
             "ref_total_dets": 700,
-            "cand_total_dets": 586
+            "cand_total_dets": 666
           },
           "parity_target_vs_fp32": {
-            "precision_vs_fp32": 0.9962,
-            "recall_vs_fp32": 0.9531,
-            "f1_vs_fp32": 0.9742,
-            "mean_iou": 0.9445,
+            "precision_vs_fp32": 0.9964,
+            "recall_vs_fp32": 0.9856,
+            "f1_vs_fp32": 0.9909,
+            "mean_iou": 0.9796,
             "ref_total_dets": 277,
-            "cand_total_dets": 265
+            "cand_total_dets": 274
           }
         }
       }
@@ -303,11 +303,11 @@
           "model_file": "yolo11s.pt",
           "latency_ms": {
             "count": 301,
-            "mean": 4.77,
-            "p50": 4.437,
-            "p95": 6.369,
-            "p99": 10.879,
-            "max": 13.487
+            "mean": 4.545,
+            "p50": 4.41,
+            "p95": 5.374,
+            "p99": 6.17,
+            "max": 6.584
           },
           "detections": {
             "eval_conf": 0.25,
@@ -391,11 +391,11 @@
           "model_file": "yolo11s_fp16.engine",
           "latency_ms": {
             "count": 301,
-            "mean": 2.78,
-            "p50": 2.656,
-            "p95": 3.386,
-            "p99": 4.972,
-            "max": 5.343
+            "mean": 2.796,
+            "p50": 2.702,
+            "p95": 3.379,
+            "p99": 4.399,
+            "max": 4.843
           },
           "detections": {
             "eval_conf": 0.25,
@@ -479,88 +479,88 @@
           "model_file": "yolo11s_int8.engine",
           "latency_ms": {
             "count": 301,
-            "mean": 2.566,
-            "p50": 2.494,
-            "p95": 3.043,
-            "p99": 4.104,
-            "max": 5.169
+            "mean": 2.608,
+            "p50": 2.557,
+            "p95": 2.958,
+            "p99": 3.991,
+            "max": 4.1
           },
           "detections": {
             "eval_conf": 0.25,
-            "total_detections": 734,
-            "dets_per_frame": 2.439,
+            "total_detections": 797,
+            "dets_per_frame": 2.648,
             "target_label": "person",
-            "target_frame_presence_pct": 78.74,
+            "target_frame_presence_pct": 78.07,
             "all_conf": {
-              "count": 734,
-              "mean": 0.5853,
-              "p10": 0.3086,
-              "p50": 0.5665,
-              "p90": 0.8949
+              "count": 797,
+              "mean": 0.616,
+              "p10": 0.3229,
+              "p50": 0.6372,
+              "p90": 0.8967
             },
             "target_conf": {
-              "count": 241,
-              "mean": 0.8252,
-              "p10": 0.6914,
-              "p50": 0.8507,
-              "p90": 0.9271
+              "count": 239,
+              "mean": 0.8327,
+              "p10": 0.6882,
+              "p50": 0.8677,
+              "p90": 0.9269
             },
             "top_classes": {
-              "toilet": 306,
-              "person": 241,
-              "suitcase": 67,
-              "couch": 63,
-              "handbag": 25,
-              "bench": 19
+              "toilet": 416,
+              "person": 239,
+              "couch": 52,
+              "bench": 33,
+              "handbag": 32,
+              "chair": 7
             },
             "threshold_sweep": {
               "0.25": {
-                "all_dets_per_frame": 2.439,
-                "target_dets_per_frame": 0.801,
-                "target_frame_rate_pct": 78.74
-              },
-              "0.35": {
-                "all_dets_per_frame": 1.937,
-                "target_dets_per_frame": 0.791,
+                "all_dets_per_frame": 2.648,
+                "target_dets_per_frame": 0.794,
                 "target_frame_rate_pct": 78.07
               },
+              "0.35": {
+                "all_dets_per_frame": 2.282,
+                "target_dets_per_frame": 0.781,
+                "target_frame_rate_pct": 77.74
+              },
               "0.50": {
-                "all_dets_per_frame": 1.482,
-                "target_dets_per_frame": 0.774,
-                "target_frame_rate_pct": 76.74
+                "all_dets_per_frame": 1.721,
+                "target_dets_per_frame": 0.757,
+                "target_frame_rate_pct": 75.75
               },
               "0.65": {
-                "all_dets_per_frame": 1.017,
-                "target_dets_per_frame": 0.741,
-                "target_frame_rate_pct": 74.09
+                "all_dets_per_frame": 1.296,
+                "target_dets_per_frame": 0.748,
+                "target_frame_rate_pct": 74.75
               }
             }
           },
           "tracking": {
-            "unique_track_ids": 5,
-            "frames_with_track": 237,
-            "track_coverage_pct": 78.74,
-            "mean_active_tracks": 0.801,
-            "mean_track_lifespan_frames": 48.2,
-            "max_track_lifespan_frames": 174,
-            "fragmentation_ratio": 4.917,
-            "count_jitter_mean": 0.04
+            "unique_track_ids": 4,
+            "frames_with_track": 238,
+            "track_coverage_pct": 79.07,
+            "mean_active_tracks": 0.797,
+            "mean_track_lifespan_frames": 60.0,
+            "max_track_lifespan_frames": 179,
+            "fragmentation_ratio": 3.967,
+            "count_jitter_mean": 0.0467
           },
           "parity_all_vs_fp32": {
-            "precision_vs_fp32": 0.8406,
-            "recall_vs_fp32": 0.7092,
-            "f1_vs_fp32": 0.7693,
-            "mean_iou": 0.9499,
+            "precision_vs_fp32": 0.9272,
+            "recall_vs_fp32": 0.8494,
+            "f1_vs_fp32": 0.8866,
+            "mean_iou": 0.9813,
             "ref_total_dets": 870,
-            "cand_total_dets": 734
+            "cand_total_dets": 797
           },
           "parity_target_vs_fp32": {
-            "precision_vs_fp32": 0.971,
-            "recall_vs_fp32": 0.9669,
-            "f1_vs_fp32": 0.9689,
-            "mean_iou": 0.9459,
+            "precision_vs_fp32": 0.9958,
+            "recall_vs_fp32": 0.9835,
+            "f1_vs_fp32": 0.9896,
+            "mean_iou": 0.9802,
             "ref_total_dets": 242,
-            "cand_total_dets": 241
+            "cand_total_dets": 239
           }
         }
       }

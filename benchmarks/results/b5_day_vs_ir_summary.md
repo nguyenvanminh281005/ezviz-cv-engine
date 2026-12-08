@@ -1,6 +1,6 @@
 # Benchmark B5 Results: Daylight vs IR Night Vision Evaluation
 
-- **Date:** `2026-12-08T22:28:30.777737`
+- **Date:** `2026-12-08T23:02:01.099264`
 - **GPU:** `NVIDIA GeForce RTX 5060 Ti`
 - **Target Class:** `person` | **Eval Conf:** `0.25`
 
@@ -16,11 +16,11 @@
 | Condition | Backend | `person` Presence % | `person` Conf P50 (P10) | Dets/Frame | F1 vs FP32 (All) | Mean IoU | Unique Tracks | Mean Span (frames) | Infer P50 (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `daylight` | `pytorch_fp32` | 91.0% | **0.878** (0.627) | 2.34 | **100.0%** | 1.000 | 3 | 91.0 | 4.37 |
-| `daylight` | `tensorrt_fp16` | 91.0% | **0.878** (0.627) | 2.35 | **99.9%** | 0.994 | 3 | 91.0 | 2.62 |
-| `daylight` | `tensorrt_int8` | 87.3% | **0.855** (0.641) | 1.96 | **71.2%** | 0.941 | 4 | 64.8 | 2.52 |
-| `night_ir` | `pytorch_fp32` | 79.1% | **0.870** (0.678) | 2.89 | **100.0%** | 1.000 | 5 | 48.4 | 4.44 |
-| `night_ir` | `tensorrt_fp16` | 79.1% | **0.869** (0.678) | 2.89 | **99.5%** | 0.994 | 6 | 40.3 | 2.66 |
-| `night_ir` | `tensorrt_int8` | 78.7% | **0.851** (0.691) | 2.44 | **76.9%** | 0.950 | 5 | 48.2 | 2.49 |
+| `daylight` | `tensorrt_fp16` | 91.0% | **0.878** (0.627) | 2.35 | **99.9%** | 0.994 | 3 | 91.0 | 2.64 |
+| `daylight` | `tensorrt_int8` | 90.0% | **0.872** (0.629) | 2.23 | **87.3%** | 0.977 | 4 | 68.2 | 2.58 |
+| `night_ir` | `pytorch_fp32` | 79.1% | **0.870** (0.678) | 2.89 | **100.0%** | 1.000 | 5 | 48.4 | 4.41 |
+| `night_ir` | `tensorrt_fp16` | 79.1% | **0.869** (0.678) | 2.89 | **99.5%** | 0.994 | 6 | 40.3 | 2.70 |
+| `night_ir` | `tensorrt_int8` | 78.1% | **0.868** (0.688) | 2.65 | **88.7%** | 0.981 | 4 | 60.0 | 2.56 |
 
 ## 3. Confidence Threshold Sensitivity (`tensorrt_fp16`)
 

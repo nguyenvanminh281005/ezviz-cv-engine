@@ -74,12 +74,41 @@ def export_onnx_dynamic(
     return onnx_path
 
 
+DEFAULT_INT8_EXCLUDE_PREFIXES: tuple[str, ...] = (
+    "/model.0/",   # Input stem (high dynamic range)
+    "/model.1/",   # Early spatial downsample
+    "/model.10/",  # C2PSA spatial attention block
+    "/model.13/",  # Top-down FPN fusion
+    "/model.16/",  # P3 neck output
+    "/model.19/",  # P4 neck output
+    "/model.22/",  # P5 neck output
+    "/model.23/",  # Detect / Pose head & DFL box decoding
+)
+
+
+def _convert_qdq_fp32_to_fp16(src_onnx: Path, dst_onnx: Path) -> Path:
+    """Convert unquantized FP32 ops in a Q/DQ ONNX graph to FP16 for TRT 11 Mixed FP16+INT8."""
+    from onnxruntime.transformers import float16
+
+    model = onnx.load(str(src_onnx))
+    m16 = float16.convert_float_to_float16(
+        model,
+        keep_io_types=False,
+        op_block_list=["Resize", "Upsample", "NonMaxSuppression", "TopK"],
+    )
+    onnx.save(m16, str(dst_onnx))
+    return dst_onnx
+
+
 def quantize_onnx_int8_qdq(
     fp32_onnx_path: Path,
     qdq_onnx_path: Path,
     calib_data: np.ndarray,
+    exclude_prefixes: Sequence[str] = DEFAULT_INT8_EXCLUDE_PREFIXES,
+    calib_method: str = "percentile",
+    mixed_fp16: bool = True,
 ) -> Path:
-    """Apply static Q/DQ INT8 quantization calibrated on real EZVIZ frames."""
+    """Apply sensitivity-guided Mixed-Precision FP16+INT8 Q/DQ quantization calibrated on real clips."""
     from onnxruntime.quantization import (
         CalibrationDataReader,
         CalibrationMethod,
@@ -90,6 +119,10 @@ def quantize_onnx_int8_qdq(
 
     model_proto = onnx.load(str(fp32_onnx_path))
     input_name = model_proto.graph.input[0].name
+    all_convs = [n.name for n in model_proto.graph.node if n.op_type == "Conv"]
+    nodes_to_exclude = [
+        name for name in all_convs if any(name.startswith(p) for p in exclude_prefixes)
+    ]
 
     class _EZVIZCalibReader(CalibrationDataReader):
         def __init__(self, data: np.ndarray, in_name: str) -> None:
@@ -107,29 +140,40 @@ def quantize_onnx_int8_qdq(
         def rewind(self) -> None:
             self._idx = 0
 
+    method_map = {
+        "percentile": CalibrationMethod.Percentile,
+        "entropy": CalibrationMethod.Entropy,
+        "minmax": CalibrationMethod.MinMax,
+    }
+    cal_method = method_map[calib_method.lower()]
+    extra_opts: dict[str, object] = {
+        "ActivationSymmetric": True,
+        "WeightSymmetric": True,
+        "AddQDQPairToWeight": True,
+        "QuantizeBias": False,
+        "DedicatedQDQPair": True,
+    }
+    if cal_method == CalibrationMethod.Percentile:
+        extra_opts["CalibTensorRangeSymmetric"] = True
+
     qdq_onnx_path.parent.mkdir(parents=True, exist_ok=True)
-    # Quantize Conv ops (95%+ of FLOPs) while keeping box-decode DFL/Concat/Sigmoid in FP32.
-    # Use streaming MinMax with moving average so calibration uses O(1) RAM (avoids Entropy OOM).
+    tmp_fp32_qdq = qdq_onnx_path.with_suffix(".fp32_tmp.onnx") if mixed_fp16 else qdq_onnx_path
     quantize_static(
         model_input=str(fp32_onnx_path),
-        model_output=str(qdq_onnx_path),
+        model_output=str(tmp_fp32_qdq),
         calibration_data_reader=_EZVIZCalibReader(calib_data, input_name),
         quant_format=QuantFormat.QDQ,
         activation_type=QuantType.QInt8,
         weight_type=QuantType.QInt8,
-        calibrate_method=CalibrationMethod.MinMax,
+        calibrate_method=cal_method,
         op_types_to_quantize=["Conv"],
         per_channel=True,
-        extra_options={
-            "ActivationSymmetric": True,
-            "WeightSymmetric": True,
-            "AddQDQPairToWeight": True,
-            "QuantizeBias": False,
-            "DedicatedQDQPair": True,
-            "CalibMovingAverage": True,
-            "CalibMovingAverageConstant": 0.05,
-        },
+        nodes_to_exclude=nodes_to_exclude,
+        extra_options=extra_opts,
     )
+    if mixed_fp16:
+        _convert_qdq_fp32_to_fp16(tmp_fp32_qdq, qdq_onnx_path)
+        tmp_fp32_qdq.unlink(missing_ok=True)
     return qdq_onnx_path
 
 
@@ -190,7 +234,9 @@ def main() -> int:
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--max-batch", type=int, default=16)
     parser.add_argument("--out-dir", default=str(repo_root / "models"))
-    parser.add_argument("--calib-frames", type=int, default=64)
+    parser.add_argument("--calib-frames", type=int, default=80)
+    parser.add_argument("--calib-method", choices=["percentile", "entropy", "minmax"], default="percentile")
+    parser.add_argument("--skip-int8", action="store_true", help="Export ONNX + TRT FP16 only (skip INT8)")
     parser.add_argument("--force", action="store_true", help="Rebuild existing artifacts")
     args = parser.parse_args()
 
@@ -199,7 +245,8 @@ def main() -> int:
 
     pt_path = Path(args.model)
     if not pt_path.is_absolute():
-        pt_path = out_dir / args.model
+        candidate = out_dir / args.model
+        pt_path = candidate if candidate.exists() else Path(args.model)
     stem = pt_path.stem
 
     onnx_fp32 = out_dir / f"{stem}_dynamic.onnx"
@@ -208,11 +255,12 @@ def main() -> int:
     fp16_engine = out_dir / f"{stem}_fp16.engine"
     int8_engine = out_dir / f"{stem}_int8.engine"
 
-    if args.force or not onnx_fp32.exists():
-        print(f"[1/4] Exporting FP32 dynamic ONNX -> {onnx_fp32}")
-        export_onnx_dynamic(pt_path, onnx_fp32, imgsz=args.imgsz, half=False)
-    else:
-        print(f"[1/4] Reusing existing {onnx_fp32.name}")
+    if not args.skip_int8:
+        if args.force or not onnx_fp32.exists():
+            print(f"[1/4] Exporting FP32 dynamic ONNX -> {onnx_fp32}")
+            export_onnx_dynamic(pt_path, onnx_fp32, imgsz=args.imgsz, half=False)
+        else:
+            print(f"[1/4] Reusing existing {onnx_fp32.name}")
 
     if args.force or not onnx_fp16.exists():
         print(f"[2/4] Exporting FP16 dynamic ONNX -> {onnx_fp16}")
@@ -226,14 +274,25 @@ def main() -> int:
     else:
         print(f"[3/4] Reusing existing {fp16_engine.name}")
 
-    if args.force or not int8_engine.exists():
-        samples = sorted((repo_root / "data" / "samples").glob("*.mp4"))
-        print(f"[4/4] Quantizing Q/DQ INT8 ONNX on {len(samples)} EZVIZ clips & building TRT INT8 engine -> {int8_engine}")
+    if not args.skip_int8 and (args.force or not int8_engine.exists()):
+        samples = sorted((repo_root / "data" / "samples").glob("*2304x1296*.mp4")) or sorted(
+            (repo_root / "data" / "samples").glob("*.mp4")
+        )
+        print(
+            f"[4/4] Quantizing Mixed FP16+INT8 Q/DQ ({args.calib_method}) on {len(samples)} EZVIZ clips "
+            f"& building TRT INT8 engine -> {int8_engine}"
+        )
         calib_data = collect_calibration_frames(samples, max_frames=args.calib_frames, imgsz=args.imgsz)
-        quantize_onnx_int8_qdq(onnx_fp32, onnx_int8, calib_data)
+        quantize_onnx_int8_qdq(
+            onnx_fp32,
+            onnx_int8,
+            calib_data,
+            calib_method=args.calib_method,
+            mixed_fp16=True,
+        )
         del calib_data
         build_trt_engine(onnx_int8, int8_engine, imgsz=args.imgsz, max_batch=args.max_batch, strongly_typed=True)
-    else:
+    elif not args.skip_int8:
         print(f"[4/4] Reusing existing {int8_engine.name}")
 
     print("Export complete!")
