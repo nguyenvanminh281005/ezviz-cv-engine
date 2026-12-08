@@ -32,8 +32,8 @@
 - [x] Implement thread-safe local `ONVIFPTZClient` (async worker + auto-stop watchdog) & `PTZTrackingController` (sticky lock, ±12% dead-zone, pulse-damped PD control) — `23/23` passing `pytest` tests.
 - [x] Build complete live CLI runner `scripts/run_live.py` (live RTSP → NVDEC → TRT FP16 → ByteTrack → Spatial Rules → `--ptz` Auto-Tracking → EventClipRingBuffer → MJPEG `/stream` & Prometheus `/metrics`).
 - [x] Run **Benchmark B6** (`benchmarks/results/b6_ptz_summary.md` & `b6_ptz_chart.png`): measured real ONVIF Move RPC (**86.2 ms P50**, Stop **76.5 ms P50**) and slashed end-to-end Command→Visual-Motion latency from **2,092 ms → 584.5 ms P50 (3.6× reduction)** via low-latency RTSP tuning; documented & fixed EZVIZ CS-TY1 single-axis Pan/Tilt firmware quirk.
-- [x] Publish full benchmark tables & charts (`B1`, `B2`, `B3`, `B4`, `B6`) in `README.md`.
-- [ ] *(Optional tonight)* Record IR Night clips (`python scripts/probe_camera.py --record-seconds 30 --tag night_ir`) to run **Benchmark B5** (Day vs IR Night Vision accuracy evaluation).
+- [x] Publish full benchmark tables & charts (`B1`, `B2`, `B3`, `B4`, `B5`, `B6`) in `README.md`.
+- [x] Record controlled Lit Daylight vs Monochrome IR Night walking clips and run **Benchmark B5** (`benchmarks/results/b5_day_vs_ir_summary.md` & `b5_day_vs_ir_chart.png`): `tensorrt_fp16` maintains **99.5% F1 / 0.994 IoU** (`person` conf P50 **0.869**) in pure monochrome IR (`ChromaSpread = 0.00`), while IR motion blur (`2.5×` lower sharpness) cuts ByteTrack lifespan **2.26×** (`91.0f → 40.3f`).
 
 ## Phase 5 (Optional Stretch): C++ / DeepStream Hot Path
 - [ ] Implement TensorRT C++ or NVIDIA DeepStream pipeline for the single-stream/multi-stream core and benchmark Python vs C++ latency & CPU overhead.

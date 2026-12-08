@@ -115,6 +115,24 @@ Full report: [b4_multistream_summary.md](benchmarks/results/b4_multistream_summa
 
 ---
 
+### B5. Daylight vs IR Night Vision Evaluation (Controlled Walking Clips, `2304×1296 HEVC`)
+Full report: [b5_day_vs_ir_summary.md](benchmarks/results/b5_day_vs_ir_summary.md)
+
+| Condition | Chroma Spread | Sharpness | Backend | `person` Presence | `person` Conf P50 | F1 vs FP32 (All) | Mean IoU | ByteTrack IDs / Mean Span |
+|---|---:|---:|---|---:|---:|---:|---:|---:|
+| `daylight` (Color) | `19.29` | `818.8` | **`tensorrt_fp16`** | **91.0%** | **0.878** | **99.9%** | **0.994** | **`3` IDs / `91.0f`** |
+| `daylight` (Color) | `19.29` | `818.8` | `tensorrt_int8` | 87.3% | 0.855 | 71.2% | 0.941 | `4` IDs / `64.8f` |
+| `night_ir` (Mono IR) | **`0.00`** | `322.1` | **`tensorrt_fp16`** | **79.1%** | **0.869** | **99.5%** | **0.994** | **`6` IDs / `40.3f`** |
+| `night_ir` (Mono IR) | **`0.00`** | `322.1` | `tensorrt_int8` | 78.7% | 0.851 | 76.9% | 0.950 | `5` IDs / `48.2f` |
+
+*Key findings:*
+* **Zero FP16 IR penalty:** `tensorrt_fp16` holds **99.5% F1 / 0.994 IoU** vs `pytorch_fp32` in pure monochrome IR (`ChromaSpread = 0.00`) with `person` confidence P50 remaining high (**`0.869`** vs **`0.878`** lit) and graceful threshold sweep (`79.1% → 73.4%` across `conf 0.25 → 0.65`).
+* **Tracking fragmentation is the real IR bottleneck:** IR optics/motion blur cuts frame sharpness **2.5×** (`818.8 → 322.1`), causing ByteTrack mean track lifespan to drop **2.26×** (`91.0f` / `3` IDs in color → `40.3f` / `6` IDs in IR).
+
+![Benchmark B5 Chart](benchmarks/results/b5_day_vs_ir_chart.png)
+
+---
+
 ### B6. Local ONVIF PTZ Optical-Flow Latency & Closed-Loop Stability
 Full report: [b6_ptz_summary.md](benchmarks/results/b6_ptz_summary.md)
 

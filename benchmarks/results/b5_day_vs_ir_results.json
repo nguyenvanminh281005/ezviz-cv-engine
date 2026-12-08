@@ -1,0 +1,569 @@
+{
+  "benchmark": "B5_day_vs_ir",
+  "timestamp": "2026-12-08T22:28:30.777737",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "target_label": "person",
+  "eval_conf": 0.25,
+  "conditions": {
+    "daylight": {
+      "condition": "daylight",
+      "clip": "day_2304x1296_hevc_20261208_222746.mp4",
+      "frames_evaluated": 299,
+      "fps": 15.01,
+      "resolution": "2304x1296",
+      "domain": {
+        "mean_luma": 143.52,
+        "std_luma": 37.35,
+        "rgb_chroma_spread": 19.286,
+        "is_monochrome_ir": false,
+        "laplacian_sharpness": 818.8
+      },
+      "backends": {
+        "pytorch_fp32": {
+          "model_file": "yolo11s.pt",
+          "latency_ms": {
+            "count": 299,
+            "mean": 4.674,
+            "p50": 4.368,
+            "p95": 5.811,
+            "p99": 8.134,
+            "max": 33.821
+          },
+          "detections": {
+            "eval_conf": 0.25,
+            "total_detections": 700,
+            "dets_per_frame": 2.341,
+            "target_label": "person",
+            "target_frame_presence_pct": 90.97,
+            "all_conf": {
+              "count": 700,
+              "mean": 0.5553,
+              "p10": 0.2824,
+              "p50": 0.4513,
+              "p90": 0.9072
+            },
+            "target_conf": {
+              "count": 277,
+              "mean": 0.8197,
+              "p10": 0.6269,
+              "p50": 0.8778,
+              "p90": 0.9244
+            },
+            "top_classes": {
+              "person": 277,
+              "handbag": 127,
+              "potted plant": 91,
+              "sink": 54,
+              "bird": 47,
+              "couch": 27
+            },
+            "threshold_sweep": {
+              "0.25": {
+                "all_dets_per_frame": 2.341,
+                "target_dets_per_frame": 0.926,
+                "target_frame_rate_pct": 90.97
+              },
+              "0.35": {
+                "all_dets_per_frame": 1.635,
+                "target_dets_per_frame": 0.893,
+                "target_frame_rate_pct": 88.29
+              },
+              "0.50": {
+                "all_dets_per_frame": 1.027,
+                "target_dets_per_frame": 0.86,
+                "target_frame_rate_pct": 85.62
+              },
+              "0.65": {
+                "all_dets_per_frame": 0.863,
+                "target_dets_per_frame": 0.826,
+                "target_frame_rate_pct": 82.61
+              }
+            }
+          },
+          "tracking": {
+            "unique_track_ids": 3,
+            "frames_with_track": 269,
+            "track_coverage_pct": 89.97,
+            "mean_active_tracks": 0.913,
+            "mean_track_lifespan_frames": 91.0,
+            "max_track_lifespan_frames": 265,
+            "fragmentation_ratio": 2.956,
+            "count_jitter_mean": 0.057
+          },
+          "parity_all_vs_fp32": {
+            "precision_vs_fp32": 1.0,
+            "recall_vs_fp32": 1.0,
+            "f1_vs_fp32": 1.0,
+            "mean_iou": 1.0,
+            "ref_total_dets": 700,
+            "cand_total_dets": 700
+          },
+          "parity_target_vs_fp32": {
+            "precision_vs_fp32": 1.0,
+            "recall_vs_fp32": 1.0,
+            "f1_vs_fp32": 1.0,
+            "mean_iou": 1.0,
+            "ref_total_dets": 277,
+            "cand_total_dets": 277
+          }
+        },
+        "tensorrt_fp16": {
+          "model_file": "yolo11s_fp16.engine",
+          "latency_ms": {
+            "count": 299,
+            "mean": 2.748,
+            "p50": 2.621,
+            "p95": 3.464,
+            "p99": 4.628,
+            "max": 5.733
+          },
+          "detections": {
+            "eval_conf": 0.25,
+            "total_detections": 702,
+            "dets_per_frame": 2.348,
+            "target_label": "person",
+            "target_frame_presence_pct": 90.97,
+            "all_conf": {
+              "count": 702,
+              "mean": 0.5545,
+              "p10": 0.2816,
+              "p50": 0.4504,
+              "p90": 0.9072
+            },
+            "target_conf": {
+              "count": 277,
+              "mean": 0.8199,
+              "p10": 0.6268,
+              "p50": 0.8784,
+              "p90": 0.9245
+            },
+            "top_classes": {
+              "person": 277,
+              "handbag": 127,
+              "potted plant": 91,
+              "sink": 54,
+              "bird": 47,
+              "couch": 27
+            },
+            "threshold_sweep": {
+              "0.25": {
+                "all_dets_per_frame": 2.348,
+                "target_dets_per_frame": 0.926,
+                "target_frame_rate_pct": 90.97
+              },
+              "0.35": {
+                "all_dets_per_frame": 1.645,
+                "target_dets_per_frame": 0.893,
+                "target_frame_rate_pct": 88.29
+              },
+              "0.50": {
+                "all_dets_per_frame": 1.033,
+                "target_dets_per_frame": 0.86,
+                "target_frame_rate_pct": 85.62
+              },
+              "0.65": {
+                "all_dets_per_frame": 0.863,
+                "target_dets_per_frame": 0.826,
+                "target_frame_rate_pct": 82.61
+              }
+            }
+          },
+          "tracking": {
+            "unique_track_ids": 3,
+            "frames_with_track": 269,
+            "track_coverage_pct": 89.97,
+            "mean_active_tracks": 0.913,
+            "mean_track_lifespan_frames": 91.0,
+            "max_track_lifespan_frames": 265,
+            "fragmentation_ratio": 2.956,
+            "count_jitter_mean": 0.057
+          },
+          "parity_all_vs_fp32": {
+            "precision_vs_fp32": 0.9972,
+            "recall_vs_fp32": 1.0,
+            "f1_vs_fp32": 0.9986,
+            "mean_iou": 0.9937,
+            "ref_total_dets": 700,
+            "cand_total_dets": 702
+          },
+          "parity_target_vs_fp32": {
+            "precision_vs_fp32": 1.0,
+            "recall_vs_fp32": 1.0,
+            "f1_vs_fp32": 1.0,
+            "mean_iou": 0.9957,
+            "ref_total_dets": 277,
+            "cand_total_dets": 277
+          }
+        },
+        "tensorrt_int8": {
+          "model_file": "yolo11s_int8.engine",
+          "latency_ms": {
+            "count": 299,
+            "mean": 2.643,
+            "p50": 2.522,
+            "p95": 3.145,
+            "p99": 4.745,
+            "max": 5.33
+          },
+          "detections": {
+            "eval_conf": 0.25,
+            "total_detections": 586,
+            "dets_per_frame": 1.96,
+            "target_label": "person",
+            "target_frame_presence_pct": 87.29,
+            "all_conf": {
+              "count": 586,
+              "mean": 0.5612,
+              "p10": 0.2753,
+              "p50": 0.42,
+              "p90": 0.9008
+            },
+            "target_conf": {
+              "count": 265,
+              "mean": 0.8151,
+              "p10": 0.6408,
+              "p50": 0.855,
+              "p90": 0.9175
+            },
+            "top_classes": {
+              "person": 265,
+              "handbag": 91,
+              "potted plant": 45,
+              "bird": 43,
+              "bench": 38,
+              "toilet": 36
+            },
+            "threshold_sweep": {
+              "0.25": {
+                "all_dets_per_frame": 1.96,
+                "target_dets_per_frame": 0.886,
+                "target_frame_rate_pct": 87.29
+              },
+              "0.35": {
+                "all_dets_per_frame": 1.187,
+                "target_dets_per_frame": 0.849,
+                "target_frame_rate_pct": 84.62
+              },
+              "0.50": {
+                "all_dets_per_frame": 0.93,
+                "target_dets_per_frame": 0.833,
+                "target_frame_rate_pct": 82.94
+              },
+              "0.65": {
+                "all_dets_per_frame": 0.836,
+                "target_dets_per_frame": 0.796,
+                "target_frame_rate_pct": 79.6
+              }
+            }
+          },
+          "tracking": {
+            "unique_track_ids": 4,
+            "frames_with_track": 258,
+            "track_coverage_pct": 86.29,
+            "mean_active_tracks": 0.866,
+            "mean_track_lifespan_frames": 64.75,
+            "max_track_lifespan_frames": 221,
+            "fragmentation_ratio": 3.985,
+            "count_jitter_mean": 0.0503
+          },
+          "parity_all_vs_fp32": {
+            "precision_vs_fp32": 0.7816,
+            "recall_vs_fp32": 0.6543,
+            "f1_vs_fp32": 0.7123,
+            "mean_iou": 0.9412,
+            "ref_total_dets": 700,
+            "cand_total_dets": 586
+          },
+          "parity_target_vs_fp32": {
+            "precision_vs_fp32": 0.9962,
+            "recall_vs_fp32": 0.9531,
+            "f1_vs_fp32": 0.9742,
+            "mean_iou": 0.9445,
+            "ref_total_dets": 277,
+            "cand_total_dets": 265
+          }
+        }
+      }
+    },
+    "night_ir": {
+      "condition": "night_ir",
+      "clip": "night_ir_2304x1296_hevc_20261208_222524.mp4",
+      "frames_evaluated": 301,
+      "fps": 15.04,
+      "resolution": "2304x1296",
+      "domain": {
+        "mean_luma": 131.43,
+        "std_luma": 41.29,
+        "rgb_chroma_spread": 0.0,
+        "is_monochrome_ir": true,
+        "laplacian_sharpness": 322.08
+      },
+      "backends": {
+        "pytorch_fp32": {
+          "model_file": "yolo11s.pt",
+          "latency_ms": {
+            "count": 301,
+            "mean": 4.77,
+            "p50": 4.437,
+            "p95": 6.369,
+            "p99": 10.879,
+            "max": 13.487
+          },
+          "detections": {
+            "eval_conf": 0.25,
+            "total_detections": 870,
+            "dets_per_frame": 2.89,
+            "target_label": "person",
+            "target_frame_presence_pct": 79.07,
+            "all_conf": {
+              "count": 870,
+              "mean": 0.582,
+              "p10": 0.2922,
+              "p50": 0.5646,
+              "p90": 0.8962
+            },
+            "target_conf": {
+              "count": 242,
+              "mean": 0.8348,
+              "p10": 0.6783,
+              "p50": 0.8695,
+              "p90": 0.9313
+            },
+            "top_classes": {
+              "toilet": 410,
+              "person": 242,
+              "couch": 72,
+              "handbag": 51,
+              "sink": 34,
+              "bench": 19
+            },
+            "threshold_sweep": {
+              "0.25": {
+                "all_dets_per_frame": 2.89,
+                "target_dets_per_frame": 0.804,
+                "target_frame_rate_pct": 79.07
+              },
+              "0.35": {
+                "all_dets_per_frame": 2.319,
+                "target_dets_per_frame": 0.791,
+                "target_frame_rate_pct": 78.41
+              },
+              "0.50": {
+                "all_dets_per_frame": 1.691,
+                "target_dets_per_frame": 0.771,
+                "target_frame_rate_pct": 77.08
+              },
+              "0.65": {
+                "all_dets_per_frame": 1.133,
+                "target_dets_per_frame": 0.734,
+                "target_frame_rate_pct": 73.42
+              }
+            }
+          },
+          "tracking": {
+            "unique_track_ids": 5,
+            "frames_with_track": 237,
+            "track_coverage_pct": 78.74,
+            "mean_active_tracks": 0.804,
+            "mean_track_lifespan_frames": 48.4,
+            "max_track_lifespan_frames": 175,
+            "fragmentation_ratio": 4.897,
+            "count_jitter_mean": 0.06
+          },
+          "parity_all_vs_fp32": {
+            "precision_vs_fp32": 1.0,
+            "recall_vs_fp32": 1.0,
+            "f1_vs_fp32": 1.0,
+            "mean_iou": 1.0,
+            "ref_total_dets": 870,
+            "cand_total_dets": 870
+          },
+          "parity_target_vs_fp32": {
+            "precision_vs_fp32": 1.0,
+            "recall_vs_fp32": 1.0,
+            "f1_vs_fp32": 1.0,
+            "mean_iou": 1.0,
+            "ref_total_dets": 242,
+            "cand_total_dets": 242
+          }
+        },
+        "tensorrt_fp16": {
+          "model_file": "yolo11s_fp16.engine",
+          "latency_ms": {
+            "count": 301,
+            "mean": 2.78,
+            "p50": 2.656,
+            "p95": 3.386,
+            "p99": 4.972,
+            "max": 5.343
+          },
+          "detections": {
+            "eval_conf": 0.25,
+            "total_detections": 869,
+            "dets_per_frame": 2.887,
+            "target_label": "person",
+            "target_frame_presence_pct": 79.07,
+            "all_conf": {
+              "count": 869,
+              "mean": 0.5829,
+              "p10": 0.2925,
+              "p50": 0.562,
+              "p90": 0.8971
+            },
+            "target_conf": {
+              "count": 242,
+              "mean": 0.8348,
+              "p10": 0.6785,
+              "p50": 0.8691,
+              "p90": 0.9316
+            },
+            "top_classes": {
+              "toilet": 414,
+              "person": 242,
+              "couch": 70,
+              "handbag": 51,
+              "sink": 33,
+              "bench": 19
+            },
+            "threshold_sweep": {
+              "0.25": {
+                "all_dets_per_frame": 2.887,
+                "target_dets_per_frame": 0.804,
+                "target_frame_rate_pct": 79.07
+              },
+              "0.35": {
+                "all_dets_per_frame": 2.319,
+                "target_dets_per_frame": 0.791,
+                "target_frame_rate_pct": 78.41
+              },
+              "0.50": {
+                "all_dets_per_frame": 1.698,
+                "target_dets_per_frame": 0.771,
+                "target_frame_rate_pct": 77.08
+              },
+              "0.65": {
+                "all_dets_per_frame": 1.14,
+                "target_dets_per_frame": 0.734,
+                "target_frame_rate_pct": 73.42
+              }
+            }
+          },
+          "tracking": {
+            "unique_track_ids": 6,
+            "frames_with_track": 237,
+            "track_coverage_pct": 78.74,
+            "mean_active_tracks": 0.804,
+            "mean_track_lifespan_frames": 40.33,
+            "max_track_lifespan_frames": 173,
+            "fragmentation_ratio": 5.876,
+            "count_jitter_mean": 0.06
+          },
+          "parity_all_vs_fp32": {
+            "precision_vs_fp32": 0.9954,
+            "recall_vs_fp32": 0.9943,
+            "f1_vs_fp32": 0.9948,
+            "mean_iou": 0.9936,
+            "ref_total_dets": 870,
+            "cand_total_dets": 869
+          },
+          "parity_target_vs_fp32": {
+            "precision_vs_fp32": 1.0,
+            "recall_vs_fp32": 1.0,
+            "f1_vs_fp32": 1.0,
+            "mean_iou": 0.996,
+            "ref_total_dets": 242,
+            "cand_total_dets": 242
+          }
+        },
+        "tensorrt_int8": {
+          "model_file": "yolo11s_int8.engine",
+          "latency_ms": {
+            "count": 301,
+            "mean": 2.566,
+            "p50": 2.494,
+            "p95": 3.043,
+            "p99": 4.104,
+            "max": 5.169
+          },
+          "detections": {
+            "eval_conf": 0.25,
+            "total_detections": 734,
+            "dets_per_frame": 2.439,
+            "target_label": "person",
+            "target_frame_presence_pct": 78.74,
+            "all_conf": {
+              "count": 734,
+              "mean": 0.5853,
+              "p10": 0.3086,
+              "p50": 0.5665,
+              "p90": 0.8949
+            },
+            "target_conf": {
+              "count": 241,
+              "mean": 0.8252,
+              "p10": 0.6914,
+              "p50": 0.8507,
+              "p90": 0.9271
+            },
+            "top_classes": {
+              "toilet": 306,
+              "person": 241,
+              "suitcase": 67,
+              "couch": 63,
+              "handbag": 25,
+              "bench": 19
+            },
+            "threshold_sweep": {
+              "0.25": {
+                "all_dets_per_frame": 2.439,
+                "target_dets_per_frame": 0.801,
+                "target_frame_rate_pct": 78.74
+              },
+              "0.35": {
+                "all_dets_per_frame": 1.937,
+                "target_dets_per_frame": 0.791,
+                "target_frame_rate_pct": 78.07
+              },
+              "0.50": {
+                "all_dets_per_frame": 1.482,
+                "target_dets_per_frame": 0.774,
+                "target_frame_rate_pct": 76.74
+              },
+              "0.65": {
+                "all_dets_per_frame": 1.017,
+                "target_dets_per_frame": 0.741,
+                "target_frame_rate_pct": 74.09
+              }
+            }
+          },
+          "tracking": {
+            "unique_track_ids": 5,
+            "frames_with_track": 237,
+            "track_coverage_pct": 78.74,
+            "mean_active_tracks": 0.801,
+            "mean_track_lifespan_frames": 48.2,
+            "max_track_lifespan_frames": 174,
+            "fragmentation_ratio": 4.917,
+            "count_jitter_mean": 0.04
+          },
+          "parity_all_vs_fp32": {
+            "precision_vs_fp32": 0.8406,
+            "recall_vs_fp32": 0.7092,
+            "f1_vs_fp32": 0.7693,
+            "mean_iou": 0.9499,
+            "ref_total_dets": 870,
+            "cand_total_dets": 734
+          },
+          "parity_target_vs_fp32": {
+            "precision_vs_fp32": 0.971,
+            "recall_vs_fp32": 0.9669,
+            "f1_vs_fp32": 0.9689,
+            "mean_iou": 0.9459,
+            "ref_total_dets": 242,
+            "cand_total_dets": 241
+          }
+        }
+      }
+    }
+  }
+}
